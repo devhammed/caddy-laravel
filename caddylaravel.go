@@ -68,12 +68,15 @@ func parseLaravel(
 	return &Laravel{}, nil
 }
 
+// OptionsFactory is a function type that returns laravel.Options for the Laravel handler.
 type OptionsFactory func() laravel.Options
 
+// SetOptionsFactory sets the factory function used to create laravel.Options for the Laravel handler.
 func SetOptionsFactory(factory OptionsFactory) {
 	optionsFactory = factory
 }
 
+// Laravel is a Caddy module that serves Laravel Go applications.
 type Laravel struct {
 	app *laravel.App
 }
@@ -87,6 +90,7 @@ func (Laravel) CaddyModule() caddy.ModuleInfo {
 	}
 }
 
+// Provision provisions the Laravel handler by creating a new laravel.App instance.
 func (l *Laravel) Provision(ctx caddy.Context) error {
 	options := optionsFactory()
 	options.Logger = ctx.Slogger()
@@ -101,6 +105,7 @@ func (l *Laravel) Provision(ctx caddy.Context) error {
 	return nil
 }
 
+// Cleanup cleans up resources used by the Laravel handler.
 func (l *Laravel) Cleanup() error {
 	if l.app != nil {
 		err := l.app.Close()
@@ -112,6 +117,7 @@ func (l *Laravel) Cleanup() error {
 	return nil
 }
 
+// ServeHTTP serves the Laravel Go application for incoming HTTP requests.
 func (l *Laravel) ServeHTTP(
 	w http.ResponseWriter,
 	r *http.Request,

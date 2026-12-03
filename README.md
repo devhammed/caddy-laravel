@@ -9,14 +9,19 @@ A Caddy HTTP handler for serving Laravel Go applications.
 
 ## Usage
 
-Start with a Laravel Go application. Install the [Laravel CLI](https://github.com/laravel/go) if needed, then create your application:
+The fastest way to get started is to use the [caddy-laravel-starter](https://github.com/devhammed/caddy-laravel-starter) GitHub template. Select **Use this template** > **Create a new repository**, then clone your new repository and enter the project directory:
 
 ```sh
-laravel new example-app --go
-cd example-app
+git clone https://github.com/<your-username>/<your-repository>.git
+cd <your-repository>
 ```
 
-### Update `main.go`
+<details>
+<summary>Manual setup</summary>
+
+To run your existing or newly created Laravel Go application with Caddy, install the [Laravel CLI](https://github.com/laravel/go) if needed, then create your application using `laravel new example-app --go` if you have not done so already, and change into the application directory, then follow the steps below:
+
+#### Update `main.go`
 
 Replace the Laravel `laravel.Run(bootstrap.Options())` entry point with:
 
@@ -41,7 +46,7 @@ func main() {
 }
 ```
 
-### Create `Caddyfile`
+#### Create `Caddyfile`
 
 Create a file named `Caddyfile` in the project root:
 
@@ -55,6 +60,8 @@ localhost:8000 {
 
 The `laravel` HTTP handler serves the Laravel Go application for requests to this site.
 
+</details>
+
 ### Run the application
 
 From the project root, run:
@@ -63,15 +70,17 @@ From the project root, run:
 go run . run
 ```
 
-Open <http://localhost:8000>.
+Open <http://localhost:8000> to view the application in your browser.
 
 ### Run Laravel commands
 
-Run Laravel Go console commands by placing `laravel` before the command:
+Since your application is now running with Caddy, you have to run all Laravel commands through the `laravel` subcommand.
+
+For example, to run migrations or list routes, you can use:
 
 ```sh
 go run . laravel migrate
 go run . laravel route:list
 ```
 
-See [Laravel Go](https://github.com/laravel/go) for application setup and available commands.
+See [Laravel Go documentation](https://laravel.com/go/docs) for application setup and available commands.
