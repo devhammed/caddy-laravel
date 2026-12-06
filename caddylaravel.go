@@ -81,6 +81,7 @@ type Laravel struct {
 	app *laravel.App
 }
 
+// CaddyModule returns the Caddy module information for the Laravel handler.
 func (Laravel) CaddyModule() caddy.ModuleInfo {
 	return caddy.ModuleInfo{
 		ID: "http.handlers.laravel",
