@@ -74,13 +74,13 @@ Open <http://localhost:8000> to view the application in your browser.
 
 ## Run Laravel commands
 
-Since your application is now running with Caddy, you have to run all Laravel commands through the `laravel` subcommand.
+To ensure compatibility with the original Laravel Go template, Caddy CLI will automatically fallback to Laravel commands if the first argument is not a recognized command.
 
 For example, to run migrations or list routes, you can use:
 
 ```sh
-go run . laravel migrate
-go run . laravel route:list
+go run . migrate
+go run . route:list
 ```
 
 See [Laravel Go documentation](https://laravel.com/go/docs) for application setup and available commands.
