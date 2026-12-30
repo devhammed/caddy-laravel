@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"slices"
+	"strings"
 
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/caddyconfig/httpcaddyfile"
@@ -34,6 +36,12 @@ func init() {
 		Usage: "[command] [arguments...]",
 		Short: "Run Laravel Go console commands",
 		CobraFunc: func(cmd *cobra.Command) {
+			// Fall back to laravel when no Caddy command matches
+			// Credits: https://github.com/henderkes/frankenphp/blob/56c8c992aa71311c49c4b2d87babff3807d17434/caddy/php-cli.go#L26-L30
+			if len(os.Args) > 1 && !isCaddyCommand(os.Args[1:]) {
+				os.Args = slices.Insert(os.Args, 1, cmd.Name())
+			}
+
 			cmd.DisableFlagParsing = true
 
 			cmd.Args = cobra.ArbitraryArgs
@@ -56,6 +64,35 @@ func init() {
 	})
 }
 
+// isCaddyCommand checks if the provided arguments correspond to a Caddy command.
+// Credits: https://github.com/henderkes/frankenphp/blob/56c8c992aa71311c49c4b2d87babff3807d17434/caddy/php-cli.go#L38-L62
+func isCaddyCommand(args []string) bool {
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		// Cobra provides these outside Caddy's command registry.
+		switch arg {
+		case "help", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd:
+			return true
+		case "--":
+			return i == 0
+		}
+		if !strings.HasPrefix(arg, "-") {
+			_, ok := caddycmd.Commands()[arg]
+			return ok
+		}
+		flag, _, inline := strings.Cut(arg, "=")
+		if i == 0 && (flag == "--help" || flag == "--version" || strings.Trim(flag[1:], "hv") == "") {
+			return true
+		}
+		// Cobra accepts flags before a command. Skip their separate values.
+		if !inline && (len(flag) == 2 || strings.HasPrefix(flag, "--")) {
+			i++
+		}
+	}
+	return false
+}
+
+// parseLaravel parses the Caddyfile directive for the Laravel handler and returns a new instance of the Laravel handler.
 func parseLaravel(
 	h httpcaddyfile.Helper,
 ) (caddyhttp.MiddlewareHandler, error) {
