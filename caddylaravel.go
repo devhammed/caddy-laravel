@@ -51,12 +51,7 @@ func init() {
 					args = []string{"list"}
 				}
 
-				originalArgs := os.Args
-				defer func() {
-					os.Args = originalArgs
-				}()
-
-				os.Args = append([]string{originalArgs[0]}, args...)
+				os.Args = append([]string{os.Args[0]}, args...)
 
 				laravel.Run(optionsFactory())
 			}
